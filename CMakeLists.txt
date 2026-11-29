@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Default to Release for single-configuration generators when no build type is given.
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
-    set(CMAKE_BUILD_TYPE Release CACHE STRING "Choose the type of build." FORCE)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Choose the type of build.")
     set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS Debug Release RelWithDebInfo MinSizeRel)
 endif()
 
@@ -65,8 +65,7 @@ set(SERVICE_FILES service/LuaCardData.cpp service/LuaCardData.hpp service/LuaMSE
 
 add_executable(mse2cdb ${MAIN_FILES} ${IO_FILES} ${DOMAIN_FILES} ${SERVICE_FILES})
 
-target_include_directories(mse2cdb PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(mse2cdb PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 target_link_libraries(mse2cdb PRIVATE
         SQLite3::SQLite3
@@ -76,7 +75,8 @@ target_link_libraries(mse2cdb PRIVATE
         ZLIB::ZLIB
         Threads::Threads)
 
-# GCC 7/8 require a separate library for std::filesystem.
+# GCC 8 requires a separate library for std::filesystem.
+# Does not make us compatible with GCC 7 because that also needs a different include!
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 9)
     target_link_libraries(mse2cdb PRIVATE stdc++fs)
 endif()
