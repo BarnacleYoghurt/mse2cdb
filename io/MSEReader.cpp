@@ -20,15 +20,15 @@ MSEReader::~MSEReader() {
 std::string MSEReader::getSetData() {
     zip_file *set = zip_fopen(mseFile, "set", ZIP_RDONLY);
     if (set == nullptr) {
-        int errCode;
-        zip_error_get(mseFile,&errCode,nullptr);
-        throw std::runtime_error("Could not open set file inside .mse for reading (" + getErrorMessage(errCode) + ")");
+        zip_error_t *zerr = zip_get_error(mseFile);
+        throw std::runtime_error("Could not open set file inside .mse for reading (" +
+            std::string(zip_error_strerror(zerr)) + ")");
     }
     struct zip_stat setStats;
     if (zip_stat(mseFile, "set", ZIP_STAT_SIZE, &setStats) == -1){
-        int errCode;
-        zip_error_get(mseFile,&errCode,nullptr);
-        throw std::runtime_error("Could not determine size of set file (" + getErrorMessage(errCode) + ")");
+        zip_error_t *zerr = zip_get_error(mseFile);
+        throw std::runtime_error("Could not determine size of set file (" +
+            std::string(zip_error_strerror(zerr)) + ")");
     }
     auto *buf = (char *)malloc(setStats.size);
     if (buf == nullptr){
