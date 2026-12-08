@@ -5,10 +5,21 @@ Tool for importing cards from Magic Set Editor files into a YGOPro cdb. Can be c
 The currently latest builds for Linux and Windows can be found in [release v 0.1.0](https://github.com/BarnacleYoghurt/mse2cdb/releases/tag/v0.1.0). However, some of the scripts in there are outdated, so I recommend replacing the `lua` directory with the version from the repository. 
 
 ## How to Build
-Requires sqlite3, lua5.3, and libzip.
-### On Linux
+
+The build uses CMake and make to generate an executable for Linux or Windows, on Linux or Windows. By default, it will be **statically linked**, allowing the program to be portably used on more or less any system without dependencies. If you prefer a dynamically linked execuable, you can disable this behavior by calling CMake with `-DMSE2DB_STATIC=OFF`.
+
+Irrespective of build and target system, the following libraries must be available *at build time*:
+* sqlite3
+* lua5.3
+* libzip
+  * Some libzip packages including the Debian/Ubuntu ones ship without a static library. For a static build on such a system, you have to compile `libzip.a` from source yourself. You can then point the build towards the location of your static library by supplying `LIBZIP_DIR` as a CMake or environment variable.
+  * Static libzip may require additional backend libraries (BZip2, LibLZMA, Zstd, bcrypt) to be linked. The CMake configuration will try to find these and print warnings if it cannot, but depending on the specific libzip package you are using the build can still succeed in this case.
+
+Building also requires a reasonably recent C++ compiler to be available; at the very least, any GCC version under 8 is out because it lacks support for `std::filesystem`.
+
+### On Linux, For Linux
 Run these commands in the project's parent directory:
-```
+```shell
 mkdir build
 cd build
 cmake ..
@@ -16,16 +27,54 @@ make
 ```
 This will create the executable `mse2cdb` inside `build`, which can then be run according to the instructions in the "How to Use" section.
 
-If you need a Windows build, you can try modifying CMakeLists.txt by: 
+### On Windows, For Windows
 
-* uncommenting the block of `set` commands under the first "Windows Build" comment
-* uncommenting the `target_link_libraries` command under the second "Windows Build" comment
-* turning the other `target_link_libraries` command into a comment
+[MSYS2](https://www.msys2.org/) provides Windows-compatible versions of CMake, as well as all required compilers and libraries. Run the following commands in the MSYS2 UCRT64 terminal to set up everything you need:
+```bash
+pacman -S mingw-w64-ucrt-x86_64-gcc
+pacman -S mingw-w64-ucrt-x86_64-cmake
+pacman -S mingw-w64-ucrt-x86_64-make
+pacman -S mingw-w64-ucrt-x86_64-sqlite3
+pacman -S mingw-w64-ucrt-x86_64-lua
+pacman -S mingw-w64-ucrt-x86_64-libzip
+pacman -S mingw-w64-ucrt-x86_64-zlib
+```
 
-Then you should be able to modify the various library paths in the file to point to wherever you have your Windows libraries and maybe it will build.  
-(I'm pretty sure this isn't how you're supposed to do it, but eh, works on my machine so I'll leave it like this until I eventually figure out the correct approach.)
-### On Windows
-I barely managed to find a way to build FOR Windows, but doing so ON Windows is an entirely different question for which I don't have an answer right now. Sorry.
+Next, switch the UCRT64 terminal to your project directory - Windows drive letters are mounted as `/c/`, `/d/`, ..., so if you need to get to `C:\Stuff\mse2cdb`, the command would be:
+```shell
+cd "/c/Stuff/mse2cdb"
+```
+
+Once there, simply run:
+
+```shell
+mkdir build
+cd build
+cmake .. -G "MinGW Makefiles"
+mingw32-make.exe
+```
+The generated executable will be `build\mse2cdb.exe`, which you can use from any regular Windows cmd or PowerShell.
+
+### On Linux, For Windows
+
+The build tools needed to create a Windows executable can be acquired by installing `mingw-w64`, and supplied to CMake via the `MinGWToolchain.cmake` included in the repository.
+
+However, because dependencies are a huge pain, you also need to install [vcpkg](https://vcpkg.io), then run the following in the project directory (replace `/path/to/vcpkg/` with where you installed `vcpkg`):
+```shell
+mkdir build
+cd build
+cmake .. \
+  -DCMAKE_TOOLCHAIN_FILE=/path/to/vcpkg/scripts/buildsystems/vcpkg.cmake \
+  -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=$(pwd)/../MinGWToolchain.cmake \
+  -DVCPKG_TARGET_TRIPLET=x64-mingw-static
+make
+```
+
+This will give you a `mse2cdb.exe` to run on the target Windows system.
+
+### On Windows, For Linux
+
+The recommended way to do this is to just perform a regular Linux -> Linux build in the WSL environment shipped with modern Windows versions.
 
 ## How to Use
 The program is called from the command line as follows:  
