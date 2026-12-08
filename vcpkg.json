@@ -1,0 +1,13 @@
+{
+  "name": "mse2cdb",
+  "version-string": "0.1.0",
+  "dependencies": [
+    "sqlite3",
+    "lua",
+    "libzip",
+    "zlib",
+    "bzip2",
+    "liblzma",
+    "zstd"
+  ]
+}
